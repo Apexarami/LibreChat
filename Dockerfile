@@ -17,10 +17,17 @@ RUN uv --version
 # Set configurable max-old-space-size with default
 ARG NODE_MAX_OLD_SPACE_SIZE=6144
 
+# Artifactory configuration for @librechat scope
+ARG ARTIFACTORY_URL
+ARG ARTIFACTORY_AUTH_TOKEN
+
 RUN mkdir -p /app && chown node:node /app
 WORKDIR /app
 
 USER node
+
+RUN npm config set @librechat:registry ${ARTIFACTORY_URL} && \
+    npm config set //artifactory-hq.materialise.net/artifactory/api/npm/aihub-npm-prod-local/:_authToken=${ARTIFACTORY_AUTH_TOKEN}
 
 COPY --chown=node:node package.json package-lock.json ./
 COPY --chown=node:node api/package.json ./api/package.json
@@ -37,7 +44,7 @@ RUN \
     npm config set fetch-retry-maxtimeout 600000 ; \
     npm config set fetch-retries 5 ; \
     npm config set fetch-retry-mintimeout 15000 ; \
-    npm ci --no-audit
+    npm ci --legacy-peer-deps --no-audit
 
 COPY --chown=node:node . .
 
